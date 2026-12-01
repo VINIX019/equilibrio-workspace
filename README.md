@@ -6,7 +6,14 @@ Todo o código, visual e conteúdo são originais — nada foi copiado do Notion
 [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md).
 
 ## Como abrir
-Requer [Node.js](https://nodejs.org) 18+.
+**Versão publicada:** <https://equilibrio-workspace.vercel.app>
+
+- **App no PC:** dê dois cliques em `instalar-no-pc.bat` → atalho na Área de Trabalho e no Menu Iniciar
+  ([docs/PC.md](docs/PC.md)).
+- **App no iPhone:** Safari → Compartilhar → Adicionar à Tela de Início ([docs/IPHONE.md](docs/IPHONE.md)).
+
+### Desenvolvimento
+Requer [Node.js](https://nodejs.org) 18+. Cada `git push` na branch `main` republica o site na Vercel.
 
 - **Windows:** dê dois cliques em `iniciar.bat`.
 - **Terminal:**

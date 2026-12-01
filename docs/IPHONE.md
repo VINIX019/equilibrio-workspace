@@ -3,6 +3,11 @@
 O app é um **PWA**: no iPhone ele abre em tela cheia, com ícone próprio, como um app normal.
 O iPhone precisa acessar o app por um endereço — por isso há dois caminhos.
 
+## Endereço publicado
+O app já está no ar em **<https://equilibrio-workspace.vercel.app>** — no iPhone, abra no **Safari** →
+**Compartilhar** (□↑) → **Adicionar à Tela de Início**. As opções abaixo servem para publicar de novo
+ou em outro lugar.
+
 ## Opção A — Publicar (recomendado: funciona em qualquer lugar e offline)
 1. No computador, dentro da pasta do projeto:
    ```powershell
