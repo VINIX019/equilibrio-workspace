@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store.js';
 import Popover from '../Popover.jsx';
-import { getToken, isConnected, listCalendars, syncDatabase, disconnect } from '../../gcal.js';
+import { getToken, isConnected, listCalendars, syncDatabase, disconnect, unlinkDatabase, sharedWith } from '../../gcal.js';
 
 export function summary(s) {
   const parts = [];
@@ -9,20 +9,21 @@ export function summary(s) {
   if (s.atualizados) parts.push(`${s.atualizados} atualizado(s)`);
   if (s.enviados) parts.push(`${s.enviados} enviado(s)`);
   if (s.removidos) parts.push(`${s.removidos} removido(s)`);
+  if (s.corrigidos) parts.push(`${s.corrigidos} cópia(s) de outro banco corrigida(s)`);
   return parts.length ? parts.join(', ') : 'Tudo em dia';
 }
 
 // Painel de conexão de um banco de dados com uma agenda do Google.
 export default function GcalPanel({ anchor, onClose, db }) {
   const st = useStore.getState();
-  const clientId = useStore((s) => s.settings.gcalClientId || '');
-  const [cid, setCid] = useState(clientId);
   const [connected, setConnected] = useState(isConnected());
   const [calendars, setCalendars] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [unlink, setUnlink] = useState(null); // { removeImported, deleteCreated }
   const cfg = db.gcal || {};
   const dateProps = db.schema.filter((p) => p.type === 'date');
+  const shared = sharedWith(db.id);
 
   const run = async (fn) => {
     setBusy(true); setMsg(null);
@@ -44,27 +45,13 @@ export default function GcalPanel({ anchor, onClose, db }) {
 
   return (
     <Popover anchor={anchor} onClose={onClose} className="menu gcal-pop">
-      <div className="menu-header">Google Agenda</div>
+      <div className="menu-header">Google Agenda · {db.title || 'Sem título'}</div>
 
-      {!clientId ? (
+      {!connected ? (
         <div className="gcal-section">
-          <p className="gcal-help">
-            Para conectar, cole o <b>Client ID</b> do Google (é gratuito, feito uma única vez).
-            Veja o passo a passo em <code>docs/GOOGLE_AGENDA.md</code>.
-          </p>
-          <div className="picker-row">
-            <input placeholder="xxxxx.apps.googleusercontent.com" value={cid} onChange={(e) => setCid(e.target.value.trim())} />
-          </div>
-          <div className="picker-row">
-            <button className="btn primary" disabled={!cid.endsWith('.apps.googleusercontent.com')} onClick={() => st.setSetting('gcalClientId', cid)}>Salvar Client ID</button>
-          </div>
-        </div>
-      ) : !connected ? (
-        <div className="gcal-section">
-          <p className="gcal-help">Entre com sua conta Google para sincronizar este calendário.</p>
+          <p className="gcal-help">Entre com sua conta Google para ligar este banco a uma agenda.</p>
           <div className="picker-row">
             <button className="btn primary" disabled={busy} onClick={connect}>{busy ? 'Conectando…' : 'Conectar com Google'}</button>
-            <button className="btn-ghost small" onClick={() => { st.setSetting('gcalClientId', ''); setCid(''); }}>Trocar Client ID</button>
           </div>
         </div>
       ) : (
@@ -75,8 +62,16 @@ export default function GcalPanel({ anchor, onClose, db }) {
             setCfg({ calendarId: e.target.value || null, calendarName: c?.name, lastSync: 0 });
           }}>
             <option value="">— escolha —</option>
+            {cfg.calendarId && !calendars?.some((c) => c.id === cfg.calendarId) && <option value={cfg.calendarId}>{cfg.calendarName || cfg.calendarId}</option>}
             {(calendars || []).map((c) => <option key={c.id} value={c.id}>{c.name}{c.primary ? ' (principal)' : ''}</option>)}
           </select>
+          {shared.length > 0 && (
+            <div className="gcal-warn">
+              ⚠ Esta agenda também está ligada a: <b>{shared.map((d) => d.title || 'Sem título').join(', ')}</b>.
+              Cada evento fica só no banco que o criou ou importou primeiro. Para separar melhor, crie uma agenda
+              própria no Google para cada banco.
+            </div>
+          )}
           {dateProps.length > 1 && (
             <>
               <label className="gcal-label">Propriedade de data</label>
@@ -90,7 +85,7 @@ export default function GcalPanel({ anchor, onClose, db }) {
               const s = await syncDatabase(db.id);
               setMsg({ text: summary(s) });
             })}>{busy ? 'Sincronizando…' : '↻ Sincronizar agora'}</button>
-            <button className="btn-ghost small" onClick={() => { disconnect(); setConnected(false); }}>Desconectar</button>
+            <button className="btn-ghost small" onClick={() => { disconnect(); setConnected(false); }}>Sair da conta</button>
           </div>
           {cfg.calendarId && (
             <label className="menu-item">
@@ -99,6 +94,30 @@ export default function GcalPanel({ anchor, onClose, db }) {
             </label>
           )}
           {cfg.lastSync > 0 && <div className="muted small pad">Última sincronização: {new Date(cfg.lastSync).toLocaleString('pt-BR')}</div>}
+        </div>
+      )}
+
+      {cfg.calendarId && (
+        <div className="gcal-section">
+          {!unlink ? (
+            <button className="btn-ghost small danger" onClick={() => setUnlink({ removeImported: true, deleteCreated: false })}>Desvincular este banco da agenda…</button>
+          ) : (
+            <div className="gcal-unlink">
+              <b>Desvincular {db.title || 'este banco'}</b>
+              <label><input type="checkbox" checked={unlink.removeImported} onChange={(e) => setUnlink({ ...unlink, removeImported: e.target.checked })} />
+                Remover deste banco os itens que vieram do Google (vão para a lixeira; nada é apagado no Google)</label>
+              <label><input type="checkbox" checked={unlink.deleteCreated} disabled={!connected} onChange={(e) => setUnlink({ ...unlink, deleteCreated: e.target.checked })} />
+                Apagar no Google os eventos que este banco criou{!connected ? ' (conecte primeiro)' : ''}</label>
+              <div className="picker-row">
+                <button className="btn danger-btn" disabled={busy} onClick={() => run(async () => {
+                  const s = await unlinkDatabase(db.id, unlink);
+                  setUnlink(null);
+                  setMsg({ text: `Desvinculado. ${s.removidosApp} item(ns) removido(s) daqui, ${s.apagadosGoogle} evento(s) apagado(s) no Google.` });
+                })}>Desvincular</button>
+                <button className="btn-ghost small" onClick={() => setUnlink(null)}>Cancelar</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
       {msg && <div className={`gcal-msg ${msg.error ? 'danger' : ''}`}>{msg.text}</div>}

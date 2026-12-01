@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../store.js';
 import Popover, { Menu } from './Popover.jsx';
 import { download } from '../exportMd.js';
+import CloudPanel from './CloudPanel.jsx';
 
 // Assinatura textual dos campos que a barra lateral exibe — evita re-render a cada tecla.
 const treeSig = (s) => {
@@ -22,6 +23,9 @@ export default function Sidebar({ onClose }) {
   const [menu, setMenu] = useState(null);
   const [trash, setTrash] = useState(null);
   const [settingsAnchor, setSettingsAnchor] = useState(null);
+  const [cloudAnchor, setCloudAnchor] = useState(null);
+  const cloudLinked = useStore((s) => s.cloud.linked);
+  const cloudStatus = useStore((s) => s.cloudStatus);
 
   const children = (id) => Object.values(pages)
     .filter((p) => p.parentId === id && !p.dbId && !p.trashed)
@@ -54,6 +58,9 @@ export default function Sidebar({ onClose }) {
       </div>
       <div className="side-nav">
         <button className="side-link" onClick={() => { onClose?.(); st.setSearch(true); }}><span>🔍</span> Buscar <kbd>Ctrl K</kbd></button>
+        <button className="side-link" onClick={(e) => setCloudAnchor(e.currentTarget)}>
+          <span>☁</span> Sincronizar aparelhos {cloudLinked && <span className={`cloud-dot s-${cloudStatus}`} />}
+        </button>
         <button className="side-link" onClick={(e) => setSettingsAnchor(e.currentTarget)}><span>⚙</span> Configurações</button>
         <button className="side-link" onClick={() => { const id = st.createPage(); st.navigate(id); }}><span>✚</span> Nova página</button>
       </div>
@@ -109,6 +116,7 @@ export default function Sidebar({ onClose }) {
       )}
 
       {settingsAnchor && <SettingsPop anchor={settingsAnchor} onClose={() => setSettingsAnchor(null)} />}
+      {cloudAnchor && <CloudPanel anchor={cloudAnchor} placement="right" onClose={() => setCloudAnchor(null)} />}
     </aside>
   );
 }

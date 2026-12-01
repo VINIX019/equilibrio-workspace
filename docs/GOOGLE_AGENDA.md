@@ -8,9 +8,10 @@ O Client ID não é senha: ele só identifica o seu app para o Google.
 1. Acesse <https://console.cloud.google.com/> com a sua conta Google.
 2. No topo, clique no seletor de projetos → **Novo projeto** → nome `Equilibrio` → **Criar**.
 
-## 2. Ativar a API do Google Agenda
-1. Menu ☰ → **APIs e serviços** → **Biblioteca**.
-2. Busque **Google Calendar API** → **Ativar**.
+## 2. Ativar as APIs
+1. **Google Calendar API** → <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com> → **Ativar**.
+2. **Google Drive API** (usada para sincronizar seus dados entre PC, web e iPhone)
+   → <https://console.cloud.google.com/apis/library/drive.googleapis.com> → **Ativar**.
 
 ## 3. Configurar a tela de consentimento
 1. Menu ☰ → **Google Auth Platform** (ou **APIs e serviços → Tela de consentimento OAuth**).
@@ -27,11 +28,16 @@ O Client ID não é senha: ele só identifica o seu app para o Google.
    (termina em `.apps.googleusercontent.com`).
 
 ## 5. Conectar no app
+O seu Client ID já vem configurado no app (`src/gcal.js` → `DEFAULT_CLIENT_ID`) — não é preciso colar nada.
 1. Abra uma página com calendário (ex.: **Planejamento diário**).
-2. Na barra do banco de dados, clique em **G Agenda** → cole o Client ID → **Salvar Client ID**.
-3. **Conectar com Google** → escolha sua conta. O Google vai avisar que o app "não foi verificado":
-   clique em **Avançado → Acessar Equilíbrio** (o app é seu, então é seguro).
-4. Escolha a agenda e clique em **↻ Sincronizar agora**. Opcional: marque a sincronização automática a cada 5 minutos.
+2. Na barra do banco de dados, clique em **G Agenda** → **Conectar com Google** → escolha sua conta.
+   O Google vai avisar que o app "não foi verificado": clique em **Avançado → Acessar …** (o app é seu, então é seguro).
+   Aceite todas as permissões (agenda e "arquivos de configuração do app" no Drive).
+3. Escolha a agenda e clique em **↻ Sincronizar agora**. Opcional: marque a sincronização automática a cada 5 minutos.
+
+> **Um banco por agenda.** O ideal é ligar só o banco que é de fato um calendário (ex.: Planejamento diário).
+> Se ligar dois bancos à mesma agenda, cada evento fica apenas no banco que o criou ou importou primeiro —
+> o painel avisa quando isso acontece. Para desfazer, use **Desvincular este banco da agenda…** no mesmo painel.
 
 ## Como a sincronização funciona
 | Ação | Resultado |
@@ -46,6 +52,16 @@ O Client ID não é senha: ele só identifica o seu app para o Google.
 Janela sincronizada: dos 3 meses anteriores até 12 meses à frente.
 Cada banco de dados pode ser ligado a uma agenda diferente (ex.: Planejamento diário → agenda principal,
 Plano de ação → agenda "Projetos").
+
+## Problemas comuns
+| Mensagem | Solução |
+|---|---|
+| **"Acesso bloqueado… não concluiu o processo de verificação do Google" (Erro 403: access_denied)** | O app está em modo de teste e o seu e-mail não está na lista. Em <https://console.cloud.google.com/auth/audience> → **Usuários de teste** → **Adicionar usuários** → seu Gmail → Salvar. Aguarde ~1 minuto e conecte de novo. |
+| **"O Google não verificou este app"** | Normal para app pessoal: clique em **Avançado → Acessar … (não seguro)**. |
+| **Erro 400: origin_mismatch / redirect_uri_mismatch** | O endereço que você está usando não está nas "Origens JavaScript autorizadas" do Client ID. Adicione exatamente `https://equilibrio-workspace.vercel.app` (sem barra no final) e/ou `http://localhost:5173`. Pode levar alguns minutos para valer. |
+| **A janela de login não abre** | Permita pop-ups para o site (no Brave, desative o Shields para ele se necessário). |
+
+Não é preciso clicar em **"Publicar app"**: para uso pessoal, modo de teste + seu e-mail como usuário de teste é o ideal.
 
 ## Limitações
 - O login do Google dura cerca de 1 hora; depois disso, clique em **Conectar** de novo (não perde nada).

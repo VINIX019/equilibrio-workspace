@@ -14,6 +14,9 @@ export const useStore = create((set, get) => ({
   peekId: null,
   focus: null, // { id, pos: 'start' | 'end' | number }
   searchOpen: false,
+  tombstones: {}, // { pageId: quando foi excluída para sempre } — para a exclusão valer em todos os aparelhos
+  cloud: { linked: false, lastSync: 0, forceUpload: false },
+  cloudStatus: 'idle', // idle | syncing | ok | error | need-login
 
   async load() {
     let data = null;
@@ -21,7 +24,14 @@ export const useStore = create((set, get) => ({
     if (!data || !data.pages || !Object.keys(data.pages).length) data = buildTemplate();
     const hashId = location.hash.match(/#\/p\/([\w]+)/)?.[1];
     const currentId = (hashId && data.pages[hashId] && hashId) || data.homeId || data.rootOrder?.[0];
-    set({ ...data, settings: { ...get().settings, ...data.settings }, currentId, loaded: true });
+    set({
+      ...data,
+      tombstones: data.tombstones || {},
+      cloud: { ...get().cloud, ...data.cloud },
+      settings: { ...get().settings, ...data.settings },
+      currentId,
+      loaded: true,
+    });
   },
 
   navigate(id) {
@@ -116,7 +126,9 @@ export const useStore = create((set, get) => ({
     const ids = [id, ...get().descendants(id)];
     set((s) => {
       const pages = { ...s.pages };
-      ids.forEach((i) => { pages[i] = { ...pages[i], trashed: false, trashedRoot: false }; });
+      const now = Date.now();
+      // gcal: null → o item restaurado volta a ser enviado como evento novo, em vez de ser apagado de novo
+      ids.forEach((i) => { pages[i] = { ...pages[i], trashed: false, trashedRoot: false, updatedAt: now, ...(pages[i].gcal ? { gcal: null } : {}) }; });
       if (pages[id].parentId && !pages[pages[id].parentId]) pages[id].parentId = null;
       const rootOrder = !pages[id].parentId && !pages[id].dbId && !s.rootOrder.includes(id) ? [...s.rootOrder, id] : s.rootOrder;
       return { pages, rootOrder };
@@ -126,8 +138,10 @@ export const useStore = create((set, get) => ({
     const ids = [id, ...get().descendants(id)];
     set((s) => {
       const pages = { ...s.pages };
-      ids.forEach((i) => delete pages[i]);
-      return { pages, rootOrder: s.rootOrder.filter((r) => !ids.includes(r)) };
+      const tombstones = { ...s.tombstones };
+      const now = Date.now();
+      ids.forEach((i) => { delete pages[i]; tombstones[i] = now; });
+      return { pages, tombstones, rootOrder: s.rootOrder.filter((r) => !ids.includes(r)) };
     });
   },
   duplicatePage(id) {
@@ -166,23 +180,26 @@ export const useStore = create((set, get) => ({
   },
   importData(data) {
     if (!data?.pages) throw new Error('Arquivo inválido');
-    set({ pages: data.pages, rootOrder: data.rootOrder || [], homeId: data.homeId, currentId: data.homeId || data.rootOrder?.[0], peekId: null });
+    // forceUpload: na próxima sincronização, este conteúdo substitui a nuvem (em vez de ser misturado)
+    set((s) => ({ pages: data.pages, rootOrder: data.rootOrder || [], homeId: data.homeId, tombstones: {}, cloud: { ...s.cloud, forceUpload: true }, currentId: data.homeId || data.rootOrder?.[0], peekId: null }));
   },
   resetTemplate() {
     const data = buildTemplate();
-    set({ ...data, currentId: data.homeId, peekId: null });
+    set((s) => ({ ...data, settings: s.settings, tombstones: {}, cloud: { ...s.cloud, forceUpload: true }, currentId: data.homeId, peekId: null }));
   },
+  setCloud(patch) { set((s) => ({ cloud: { ...s.cloud, ...patch } })); },
 }));
 
 // ---------- persistência automática ----------
 let timer;
 useStore.subscribe((s, prev) => {
   if (!s.loaded) return;
-  if (s.pages === prev.pages && s.rootOrder === prev.rootOrder && s.settings === prev.settings) return;
+  if (s.pages === prev.pages && s.rootOrder === prev.rootOrder && s.settings === prev.settings
+    && s.tombstones === prev.tombstones && s.cloud === prev.cloud) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
-    const { pages, rootOrder, settings, homeId } = useStore.getState();
-    idbSet(KEY, { pages, rootOrder, settings, homeId }).catch((e) => console.error('Falha ao salvar', e));
+    const { pages, rootOrder, settings, homeId, tombstones, cloud } = useStore.getState();
+    idbSet(KEY, { pages, rootOrder, settings, homeId, tombstones, cloud }).catch((e) => console.error('Falha ao salvar', e));
   }, 350);
 });
 

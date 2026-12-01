@@ -36,6 +36,8 @@ Requer [Node.js](https://nodejs.org) 18+. Cada `git push` na branch `main` repub
 - **Template pronto**: Hábitos atômicos, Plano de ação, Leitura, Cursos, Foco, Planejamento diário,
   Quadro dos sonhos e Ikigai.
 - **Google Agenda**: sincronização nos dois sentidos — veja [docs/GOOGLE_AGENDA.md](docs/GOOGLE_AGENDA.md).
+- **Mesmos dados em todos os aparelhos**: sincronização pela pasta privada do app no seu Google Drive
+  (☁ Sincronizar aparelhos) — veja [docs/IPHONE.md](docs/IPHONE.md).
 - **iPhone/celular**: instalável pela "Tela de Início", funciona offline — veja [docs/IPHONE.md](docs/IPHONE.md).
 - Busca (`Ctrl+K`), favoritos, lixeira, tema claro/escuro, exportar página em Markdown, backup/importação em JSON.
 

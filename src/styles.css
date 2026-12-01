@@ -514,6 +514,30 @@ tr:hover .open-btn { opacity: 1; }
 .gcal-help code { font-family: var(--mono); font-size: 12px; }
 .gcal-label { font-size: 12px; color: var(--text-3); margin-top: 4px; }
 .gcal-msg { font-size: 13px; padding: 6px 12px 8px; color: var(--c-green); }
+.gcal-warn { font-size: 12px; line-height: 1.45; background: var(--b-yellow); color: var(--t-chip); border-radius: 6px; padding: 6px 8px; margin-top: 4px; }
+.gcal-unlink { display: flex; flex-direction: column; gap: 6px; font-size: 13px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+.gcal-unlink label { display: flex; gap: 6px; align-items: flex-start; color: var(--text-2); }
+.gcal-unlink input { margin-top: 3px; accent-color: var(--accent); }
+.danger-btn { background: var(--c-red); color: #fff; border-color: transparent; }
+
+/* ----- nuvem ----- */
+.cloud-pop { width: 340px; }
+.cloud-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; margin-top: 4px; }
+.cloud-choice:hover { background: var(--bg-hover); }
+.cloud-choice span { font-size: 12px; color: var(--text-2); }
+.cloud-status { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 0; flex-wrap: wrap; }
+.cloud-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
+.cloud-dot.s-ok { background: var(--c-green); }
+.cloud-dot.s-syncing { background: var(--c-blue); animation: pulse 1s infinite alternate; }
+.cloud-dot.s-error { background: var(--c-red); }
+.cloud-dot.s-need-login { background: var(--c-orange); }
+@keyframes pulse { to { opacity: .3; } }
+.cloud-btn { font-size: 13px; }
+.cloud-btn.s-ok { color: var(--c-green); }
+.cloud-btn.s-error { color: var(--c-red); }
+.cloud-btn.s-need-login { color: var(--c-orange); font-weight: 600; }
+.cloud-btn.s-syncing { color: var(--c-blue); }
+.gcal-help.small { font-size: 11px; margin-top: 6px; }
 .gcal-link { text-decoration: none; margin-left: 6px; }
 .cal-time { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .btn:disabled { opacity: .5; cursor: default; }

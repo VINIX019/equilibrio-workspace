@@ -34,12 +34,21 @@ ou em outro lugar.
 Limitações da opção B: o computador precisa estar ligado, não funciona offline e o login do Google
 não funciona (ele exige HTTPS).
 
-## Seus dados em cada aparelho
-- Tudo fica salvo **localmente** no aparelho (IndexedDB) — sem conta, sem servidor.
-- Computador e iPhone têm cópias separadas. Para levar tudo de um para o outro:
-  **Configurações → Exportar backup** em um, e **Importar backup** no outro.
-- Itens de calendário ligados ao Google Agenda aparecem nos dois aparelhos depois de sincronizar.
-- Faça backups de vez em quando (Configurações → Exportar backup).
+## Mesmos dados no PC, na web e no iPhone
+Cada aparelho guarda uma cópia local (funciona offline). Para deixá-las iguais, ative a sincronização pela nuvem
+(usa uma pasta oculta e privada do **seu** Google Drive, que só o Equilíbrio acessa):
+
+1. No aparelho que tem os dados certos (ex.: o PC): barra lateral → **☁ Sincronizar aparelhos** → **Ativar sincronização**
+   → entre com o Google. Os dados vão para a nuvem.
+2. No iPhone (e em qualquer outro aparelho): **☁ Sincronizar aparelhos** → **Ativar sincronização** →
+   **Usar os dados da nuvem**.
+3. Pronto: daí em diante ele sincroniza sozinho ao abrir o app, a cada minuto e depois de cada edição.
+
+Detalhes:
+- O login do Google dura ~1 hora. Depois disso aparece **☁ Entrar** no topo: toque para continuar sincronizando.
+- Se a mesma página for editada em dois aparelhos antes de sincronizar, vale a edição mais recente daquela página.
+- Requer a **Google Drive API** ativada no seu projeto (veja `docs/GOOGLE_AGENDA.md`, passo 2).
+- Backups manuais continuam disponíveis em **Configurações → Exportar backup**.
 
 ## Usando no celular
 - **☰** no topo abre a lista de páginas.

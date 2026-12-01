@@ -7,6 +7,8 @@ import FormatBar from './components/editor/FormatBar.jsx';
 import { Menu } from './components/Popover.jsx';
 import { pageToMarkdown, download } from './exportMd.js';
 import { newBlock } from './model.js';
+import { CloudButton } from './components/CloudPanel.jsx';
+import { startCloudAutoSync } from './cloud.js';
 
 export default function App() {
   const loaded = useStore((s) => s.loaded);
@@ -18,7 +20,7 @@ export default function App() {
   const mobile = useMedia('(max-width: 700px)');
   const [drawer, setDrawer] = useState(false);
 
-  useEffect(() => { useStore.getState().load(); }, []);
+  useEffect(() => { useStore.getState().load().then(startCloudAutoSync); }, []);
   useEffect(() => { setDrawer(false); }, [currentId]);
 
   useEffect(() => {
@@ -149,6 +151,7 @@ function TopBar({ pageId, onMenu }) {
       <Crumbs pageId={pageId} />
       <div className="top-actions">
         <span className="muted small saved">{updated ? `Editado ${new Date(updated).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
+        <CloudButton />
         <button className="btn-ghost" title="Favorito" onClick={() => st.updatePage(page.id, { favorite: !page.favorite })}>{page.favorite ? '★' : '☆'}</button>
         <button className="btn-ghost" onClick={(e) => setMenu(e.currentTarget)}>⋯</button>
       </div>
